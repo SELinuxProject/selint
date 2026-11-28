@@ -251,6 +251,43 @@ struct check_result *check_unquoted_gen_require_block(__attribute__((unused)) co
 	return NULL;
 }
 
+static bool class_permission_may_be_required(const struct name_list *required,
+                                             const char *class_name, const char *permission)
+{
+	for (; required; required = required->next) {
+		const struct name_data *decl = required->data;
+		if (decl->flavor != NAME_CLASS || strcmp(decl->name, class_name) != 0) {
+			continue;
+		}
+		for (const struct string_list *p = decl->traits; p; p = p->next) {
+			// An unresolved macro or parameter could supply this permission.
+			if (strcmp(p->string, permission) == 0 || !look_up_in_decl_map(p->string, DECL_PERM)) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+static const char *missing_class_permission(const struct name_data *used,
+                                            const struct name_list *required)
+{
+	if (str_in_sl("~", used->traits) || str_in_sl("*", used->traits)) {
+		return NULL;
+	}
+
+	for (const struct string_list *p = used->traits; p; p = p->next) {
+		// The system class has both kernel and userspace permissions.
+		const struct string_list permission = { .string = p->string };
+		if (look_up_in_decl_map(p->string, DECL_PERM) &&
+		    is_userspace_class(used->name, &permission) &&
+		    !class_permission_may_be_required(required, used->name, p->string)) {
+			return p->string;
+		}
+	}
+	return NULL;
+}
+
 struct check_result *check_name_used_but_not_required_in_if(const struct
                                                             check_data *data,
                                                             const struct
@@ -311,6 +348,7 @@ struct check_result *check_name_used_but_not_required_in_if(const struct
 		name_node = name_node->next;
 	}
 	const char *flavor = NULL;
+	struct check_result *res = NULL;
 
 	while (name_node) {
 		const struct name_data *ndata = name_node->data;
@@ -340,12 +378,18 @@ struct check_result *check_name_used_but_not_required_in_if(const struct
 				continue;
 			}
 
-			struct check_result *res =
-				make_check_result('W', W_ID_NO_REQ, NOT_REQ_MESSAGE,
+			res = make_check_result('W', W_ID_NO_REQ, NOT_REQ_MESSAGE,
 				                  flavor, ndata->name);
-			free_name_list(names_in_current_node);
-			free_name_list(names_required);
-			return res;
+			break;
+		}
+		if (node->flavor == NODE_AV_RULE && ndata->flavor == NAME_CLASS && userspace_class_support) {
+			const char *missing = missing_class_permission(ndata, names_required);
+			if (missing) {
+				res = make_check_result('W', W_ID_NO_REQ,
+					"Permission %s on class %s is used in interface but not required",
+					missing, ndata->name);
+				break;
+			}
 		}
 		name_node = name_node->next;
 	}
@@ -353,7 +397,7 @@ struct check_result *check_name_used_but_not_required_in_if(const struct
 	free_name_list(names_in_current_node);
 	free_name_list(names_required);
 
-	return NULL;
+	return res;
 }
 
 struct check_result *check_name_required_but_not_used_in_if(const struct

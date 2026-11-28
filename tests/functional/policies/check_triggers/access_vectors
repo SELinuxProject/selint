@@ -5,3 +5,4 @@ class dir { read open search }
 class system { ipc_info halt }
 
 class dbus { send_msg }
+class service { reload start status }

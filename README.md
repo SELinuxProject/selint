@@ -194,7 +194,7 @@ Style Checks:
 Warning Checks:
 
 * W-001: Type, attribute or userspace class referenced without explicit declaration
-* W-002: Type, attribute, role or userspace class used but not listed in require block in interface
+* W-002: Type, attribute, role, userspace class or explicit userspace class permission used but not listed in require block in interface
 * W-003: Unused type, attribute, role or userspace class listed in require block
 * W-004: Potentially unescaped regex character in file contexts paths
 * W-005: Interface call from module not in optional_policy block
