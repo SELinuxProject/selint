@@ -3,3 +3,4 @@ class dir
 class ipc
 class system
 class dbus # userspace
+class service # userspace

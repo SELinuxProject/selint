@@ -2,3 +2,33 @@
 interface(`foo_ipc_info',`
 	allow $1 $1:system ipc_info;
 ')
+
+# Kernel permissions on system are implicit, even in mixed rules.
+interface(`foo_system_mixed',`
+	gen_require(`
+		class system halt;
+	')
+	allow $1 $1:system { halt ipc_info };
+')
+
+# Requirements for a userspace class can be split across declarations.
+interface(`foo_service_complete',`
+	gen_require(`
+		class service start;
+	')
+	gen_require(`
+		class service reload;
+	')
+	allow $1 $1:service { reload start };
+	allow $1 $1:service *;
+	allow $1 $1:service ~status;
+	allow $1 $1:service $2;
+')
+
+# The caller can supply the required permission.
+interface(`foo_service_parameter',`
+	gen_require(`
+		class service $2;
+	')
+	allow $1 $1:service reload;
+')

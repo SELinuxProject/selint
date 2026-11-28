@@ -229,7 +229,7 @@ test_report_format_impl() {
 	test_one_check "W-002" "w02_role.*"
 	test_one_check_expect "W-002" "w02.bad_if.if" 0
 	test_one_check_expect "W-002" "w02_system_nowarn.if" 0
-	test_one_check_expect "W-002" "w02_system_warn.if" 1
+	test_one_check_expect "W-002" "w02_system_warn.if" 3
 }
 
 @test "W-003" {

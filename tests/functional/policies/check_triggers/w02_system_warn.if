@@ -2,3 +2,20 @@
 interface(`foo_systemd_halt',`
 	allow $1 $1:system halt;
 ')
+
+# A requirement for the class does not cover an omitted permission.
+interface(`foo_service_reload',`
+	gen_require(`
+		class service start;
+	')
+	allow $1 $1:service { reload start };
+')
+
+# A permission of one class is not valid for another class in the same rule.
+interface(`foo_service_dbus',`
+	gen_require(`
+		class dbus send_msg;
+		class service start;
+	')
+	allow $1 $1:{ dbus service } { send_msg start };
+')
