@@ -31,19 +31,14 @@ jobs:
     env:
       CC: ${{ matrix.cc }}
     steps:
-    - uses: actions/checkout@v4
-    # Prevent Clang from using DWARF5, not supported by the valgrind version in runners
-    - name: Set environment for Clang
-      run: |
-        echo "CC=clang-19" >> $GITHUB_ENV
-        echo "CFLAGS=-gdwarf-4 -O2" >> $GITHUB_ENV
-      if: ${{ matrix.cc == 'clang' }}
+    - uses: actions/checkout@v7
     - name: install clang repo
       run: |
-        wget -O - https://apt.llvm.org/llvm-snapshot.gpg.key 2>/dev/null | sudo apt-key add -
-        sudo add-apt-repository 'deb http://apt.llvm.org/jammy/ llvm-toolchain-jammy-19 main' -y
+        wget -O - https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --yes --dearmor --output /usr/share/keyrings/llvm-snapshot.gpg
+        echo 'deb [signed-by=/usr/share/keyrings/llvm-snapshot.gpg] http://apt.llvm.org/resolute/ llvm-toolchain-resolute-23 main' | sudo tee /etc/apt/sources.list.d/llvm-snapshot.list
         sudo apt-get update -q
-        sudo apt-get install -y clang-19
+        sudo apt install clang-23
+        echo "CC=clang-23" >> $GITHUB_ENV
       if: ${{ matrix.cc == 'clang' }}
     - name: install dependencies
       run: |
@@ -81,7 +76,7 @@ jobs:
         cd tests/functional
         BATS_TIME_EXPENSIVE=1 bats end-to-end.bats
     - name: checkout refpolicy
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         repository: SELinuxProject/refpolicy
         path: refpolicy
@@ -131,7 +126,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: check-whitespaces
