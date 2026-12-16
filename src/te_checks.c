@@ -753,13 +753,13 @@ struct check_result *check_unknown_interface_call(__attribute__((unused)) const 
 		}
 	}
 
-	// ignore calls which does not start with a module name: they are probably macros
-	if (!starts_with_module_prefix(if_name)) {
+	// ignore known interfaces
+	if (look_up_in_ifs_map(if_name)) {
 		return NULL;
 	}
 
-	// ignore known interfaces
-	if (look_up_in_ifs_map(if_name)) {
+	// ignore calls which does not start with a module name: they are probably macros
+	if (!starts_with_module_prefix(if_name)) {
 		return NULL;
 	}
 
