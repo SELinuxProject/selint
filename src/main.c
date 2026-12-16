@@ -629,6 +629,12 @@ int main(int argc, char **argv)
 	                                    cl_disabled_checks,
 	                                    only_enabled);
 
+	free(obj_perm_sets_path);
+	free(access_vector_path);
+	free(security_classes_path);
+	free(modules_conf_path);
+	free_string_list(global_cond_files);
+
 	if (!ck) {
 		printf("%sError%s: Failed to register checks (bad configuration)\n", color_error(), color_reset());
 		free_file_list(te_files);
@@ -636,20 +642,9 @@ int main(int argc, char **argv)
 		free_file_list(fc_files);
 		free_file_list(context_te_files);
 		free_file_list(context_if_files);
-		free(obj_perm_sets_path);
-		free(access_vector_path);
-		free(security_classes_path);
-		free(modules_conf_path);
-		free_string_list(global_cond_files);
 		free_string_list(custom_fc_macros);
 		return EX_CONFIG;
 	}
-
-	free(obj_perm_sets_path);
-	free(access_vector_path);
-	free(security_classes_path);
-	free(modules_conf_path);
-	free_string_list(global_cond_files);
 
 	enum selint_error res = run_analysis(ck, te_files, if_files, fc_files, context_te_files, context_if_files, custom_fc_macros, &ccd);
 	switch (res) {
