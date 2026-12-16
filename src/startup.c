@@ -151,7 +151,7 @@ enum selint_error load_security_classes_source(const char *sec_class_path)
 		}
 
 		if (*pos == '#' && NULL != strstr(pos, "userspace")) {
-			char *name = strndup(name_start, (size_t)(name_end - name_start));
+			char *name = xstrndup(name_start, (size_t)(name_end - name_start));
 			mark_userspace_class(name);
 			free(name);
 		}

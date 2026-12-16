@@ -454,7 +454,7 @@ int main(int argc, char **argv)
 		} else if (source_flag
 			   && !strcmp(file->fts_name, "security_classes")) {
 			// TODO: Make security_classes name configurable
-			security_classes_path = strdup(file->fts_path);
+			security_classes_path = xstrdup(file->fts_path);
 		} else {
 			// Directories might get traversed twice: preorder and final visit.
 			// Print only the final visit
@@ -529,7 +529,7 @@ int main(int argc, char **argv)
 			} else if (source_flag
 			           && !security_classes_path
 			           && 0 == strcmp(file->fts_name, "security_classes")) {
-				security_classes_path = strdup(file->fts_path);
+				security_classes_path = xstrdup(file->fts_path);
 			}
 			file = fts_read(ftsp);
 		}
