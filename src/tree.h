@@ -92,11 +92,6 @@ enum decl_flavor {
 	DECL_BOOL
 };
 
-enum attr_flavor {
-	ATTR_TYPE,
-	ATTR_ROLE
-};
-
 enum tt_flavor {
 	TT_TT,
 	TT_TM,
@@ -190,7 +185,6 @@ struct fc_entry {
 struct attribute_data {
 	char *type;
 	struct string_list *attrs;
-	enum attr_flavor flavor;
 };
 
 struct gen_require_data {

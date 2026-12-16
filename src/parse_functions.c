@@ -773,20 +773,7 @@ enum selint_error save_identifier(struct policy_node *cur, char *identifier)
 	return SELINT_SUCCESS;
 }
 
-static enum node_flavor attr_to_node_flavor(enum attr_flavor flavor)
-{
-	switch (flavor) {
-	case ATTR_TYPE:
-		return NODE_TYPE_ATTRIBUTE;
-	case ATTR_ROLE:
-		return NODE_ROLE_ATTRIBUTE;
-	default:
-		// Should never happen
-		return NODE_ERROR;
-	}
-}
-
-static enum selint_error insert_attribute(struct policy_node **cur, enum attr_flavor flavor, const char *type, struct string_list *attrs, unsigned int lineno)
+static enum selint_error insert_attribute(struct policy_node **cur, enum node_flavor flavor, const char *type, struct string_list *attrs, unsigned int lineno)
 {
 	struct attribute_data *data = xcalloc(1, sizeof(struct attribute_data));
 	union node_data nd;
@@ -794,9 +781,8 @@ static enum selint_error insert_attribute(struct policy_node **cur, enum attr_fl
 
 	data->type = xstrdup(type);
 	data->attrs = attrs;
-	data->flavor = flavor;
 
-	enum selint_error ret = insert_policy_node_next(*cur, attr_to_node_flavor(flavor), nd, lineno);
+	enum selint_error ret = insert_policy_node_next(*cur, flavor, nd, lineno);
 	if (ret != SELINT_SUCCESS) {
 		free(data);
 		return ret;
@@ -817,12 +803,12 @@ static enum selint_error insert_attribute(struct policy_node **cur, enum attr_fl
 
 enum selint_error insert_type_attribute(struct policy_node **cur, const char *type, struct string_list *attrs, unsigned int lineno)
 {
-	return insert_attribute(cur, ATTR_TYPE, type, attrs, lineno);
+	return insert_attribute(cur, NODE_TYPE_ATTRIBUTE, type, attrs, lineno);
 }
 
 enum selint_error insert_role_attribute(struct policy_node **cur, const char *role, struct string_list *attrs, unsigned int lineno)
 {
-	return insert_attribute(cur, ATTR_ROLE, role, attrs, lineno);
+	return insert_attribute(cur, NODE_ROLE_ATTRIBUTE, role, attrs, lineno);
 }
 
 void cleanup_parsing(void)
