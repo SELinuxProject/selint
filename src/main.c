@@ -615,7 +615,6 @@ int main(int argc, char **argv)
 			}
 		}
 
-		load_modules_normal();
 		enum selint_error res = load_devel_headers(context_if_files);
 		if (res != SELINT_SUCCESS) {
 			printf("%sWarning%s: Failed to load SELinux development header files.\n", color_warning(), color_reset());

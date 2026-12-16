@@ -163,11 +163,6 @@ enum selint_error load_security_classes_source(const char *sec_class_path)
 	return ret;
 }
 
-void load_modules_normal(void)
-{
-
-}
-
 static int is_space(char c)
 {
 	return c == ' ' || c == '\t' || c == '\n' || c == '\r';
