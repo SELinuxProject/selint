@@ -374,19 +374,12 @@ enum selint_error parse_all_fc_files_in_list(struct policy_file_list *files,
 	return SELINT_SUCCESS;
 }
 
-enum selint_error run_checks_on_one_file(struct checks *ck,
-                                         const struct check_data *data,
-                                         const struct policy_node *head)
+void run_checks_on_one_file(struct checks *ck,
+                            const struct check_data *data,
+                            const struct policy_node *head)
 {
-	const struct policy_node *current = head;
-
-	while (current) {
-		enum selint_error res = call_checks(ck, data, current);
-		if (res != SELINT_SUCCESS) {
-			return res;
-		}
-
-		current = dfs_next(current);
+	for (const struct policy_node *current = head; current; current = dfs_next(current)) {
+		call_checks(ck, data, current);
 	}
 
 	// Give checks a change to clean up state
@@ -394,12 +387,12 @@ enum selint_error run_checks_on_one_file(struct checks *ck,
 	memset(&cleanup, 0, sizeof(struct policy_node));
 	cleanup.flavor = NODE_CLEANUP;
 
-	return call_checks(ck, data, &cleanup);
+	call_checks(ck, data, &cleanup);
 }
 
-enum selint_error run_all_checks(struct checks *ck, enum file_flavor flavor,
-                                 struct policy_file_list *files,
-                                 const struct config_check_data *ccd)
+void run_all_checks(struct checks *ck, enum file_flavor flavor,
+                    struct policy_file_list *files,
+                    const struct config_check_data *ccd)
 {
 
 	struct policy_file_node *file = files->head;
@@ -422,11 +415,7 @@ enum selint_error run_all_checks(struct checks *ck, enum file_flavor flavor,
 
 		*suffix_ptr = '\0';
 
-		enum selint_error res =
-			run_checks_on_one_file(ck, &data, file->file->ast);
-		if (res != SELINT_SUCCESS) {
-			return res;
-		}
+		run_checks_on_one_file(ck, &data, file->file->ast);
 
 		free(data.filename);
 		free(data.mod_name);
@@ -434,8 +423,6 @@ enum selint_error run_all_checks(struct checks *ck, enum file_flavor flavor,
 		file = file->next;
 
 	}
-
-	return SELINT_SUCCESS;
 }
 
 enum selint_error run_analysis(struct checks *ck,
@@ -493,20 +480,9 @@ enum selint_error run_analysis(struct checks *ck,
 		goto out;
 	}
 
-	res = run_all_checks(ck, FILE_TE_FILE, te_files, ccd);
-	if (res != SELINT_SUCCESS) {
-		goto out;
-	}
-
-	res = run_all_checks(ck, FILE_IF_FILE, if_files, ccd);
-	if (res != SELINT_SUCCESS) {
-		goto out;
-	}
-
-	res = run_all_checks(ck, FILE_FC_FILE, fc_files, ccd);
-	if (res != SELINT_SUCCESS) {
-		goto out;
-	}
+	run_all_checks(ck, FILE_TE_FILE, te_files, ccd);
+	run_all_checks(ck, FILE_IF_FILE, if_files, ccd);
+	run_all_checks(ck, FILE_FC_FILE, fc_files, ccd);
 
 out:
 	cleanup_parsing();

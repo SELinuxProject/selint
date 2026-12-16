@@ -77,22 +77,20 @@ enum selint_error parse_all_fc_files_in_list(struct policy_file_list *files,
 * ck - The checks structure
 * data - metadata about the file
 * head - The head of the AST for that file
-* Returns SELINT_SUCCESS on success or an error code
 ****************************************************/
-enum selint_error run_checks_on_one_file(struct checks *ck,
-                                         const struct check_data *data,
-                                         const struct policy_node *head);
+void run_checks_on_one_file(struct checks *ck,
+                            const struct check_data *data,
+                            const struct policy_node *head);
 
 /****************************************************
 * Run all checks on all files of a certain type (te, if or fc)
 * ck - The checks structure
 * flavor - The type of file to check
 * files - The list of files of that type to check
-* Returns SELINT_SUCCESS on success or an error code
 ****************************************************/
-enum selint_error run_all_checks(struct checks *ck, enum file_flavor flavor,
-                                 struct policy_file_list *files,
-                                 const struct config_check_data *ccd);
+void run_all_checks(struct checks *ck, enum file_flavor flavor,
+                    struct policy_file_list *files,
+                    const struct config_check_data *ccd);
 
 /****************************************************
 * Run the complete analysis, checking all files and reporting results

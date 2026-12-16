@@ -28,10 +28,10 @@ int found_issue = 0;
 int suppress_output = 0;
 int full_path = 0;
 
-enum selint_error add_check(enum node_flavor check_flavor, struct checks *ck,
-                            const char *check_id,
-                            struct check_result *(*check_function)(const struct check_data *check_data,
-                                                                   const struct policy_node *node))
+void add_check(enum node_flavor check_flavor, struct checks *ck,
+               const char *check_id,
+               struct check_result *(*check_function)(const struct check_data *check_data,
+                                                      const struct policy_node *node))
 {
 	struct check_node **tail = &ck->check_nodes[check_flavor];
 	while (*tail) {
@@ -44,20 +44,18 @@ enum selint_error add_check(enum node_flavor check_flavor, struct checks *ck,
 	loc->check_id = xstrdup(check_id);
 	loc->issues_found = 0;
 	loc->next = NULL;
-
-	return SELINT_SUCCESS;
 }
 
-enum selint_error call_checks(struct checks *ck,
-                              const struct check_data *data,
-                              const struct policy_node *node)
+void call_checks(struct checks *ck,
+                 const struct check_data *data,
+                 const struct policy_node *node)
 {
-	return call_checks_for_node_type(ck->check_nodes[node->flavor], data, node);
+	call_checks_for_node_type(ck->check_nodes[node->flavor], data, node);
 }
 
-enum selint_error call_checks_for_node_type(struct check_node *ck_list,
-                                            const struct check_data *data,
-                                            const struct policy_node *node)
+void call_checks_for_node_type(struct check_node *ck_list,
+                               const struct check_data *data,
+                               const struct policy_node *node)
 {
 
 	struct check_node *cur = ck_list;
@@ -79,7 +77,6 @@ enum selint_error call_checks_for_node_type(struct check_node *ck_list,
 		}
 		cur = cur->next;
 	}
-	return SELINT_SUCCESS;
 }
 
 void display_check_result(const struct check_result *res, const struct check_data *data)

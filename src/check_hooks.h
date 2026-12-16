@@ -135,16 +135,15 @@ extern int full_path;
 * ck - The check structure to add the check to
 * check_id - The ID code for the check
 * check_function - the check to add
-* returns SELINT_SUCCESS or an error code on failure
 *********************************************/
-enum selint_error add_check(enum node_flavor check_flavor, struct checks *ck,
-                            const char *check_id,
-                            struct check_result *(*check_function)(const struct
-                                                                   check_data *
-                                                                   check_data,
-                                                                   const struct
-                                                                   policy_node
-                                                                   * node));
+void add_check(enum node_flavor check_flavor, struct checks *ck,
+               const char *check_id,
+               struct check_result *(*check_function)(const struct
+                                                      check_data *
+                                                      check_data,
+                                                      const struct
+                                                      policy_node
+                                                      * node));
 
 /*********************************************
 * Call all registered checks for node->flavor node types
@@ -152,11 +151,10 @@ enum selint_error add_check(enum node_flavor check_flavor, struct checks *ck,
 * ck - The checks structure
 * data - Metadata about the file
 * node - the node to check
-* returns SELINT_SUCCESS or an error code on failure
 *********************************************/
-enum selint_error call_checks(struct checks *ck,
-                              const struct check_data *data,
-                              const struct policy_node *node);
+void call_checks(struct checks *ck,
+                 const struct check_data *data,
+                 const struct policy_node *node);
 
 /*********************************************
 * Helper function for call_checks that takes the appropriate
@@ -164,11 +162,10 @@ enum selint_error call_checks(struct checks *ck,
 * ck_list - The checks to run
 * data - Metadata about the file
 * node - the node to check
-* returns SELINT_SUCCESS or an error code on failure
 *********************************************/
-enum selint_error call_checks_for_node_type(struct check_node *ck_list,
-                                            const struct check_data *data,
-                                            const struct policy_node *node);
+void call_checks_for_node_type(struct check_node *ck_list,
+                               const struct check_data *data,
+                               const struct policy_node *node);
 
 /*********************************************
 * Display a result message for a positive check finding
