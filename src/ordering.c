@@ -422,26 +422,14 @@ static bool is_related_mod_if_call(const struct policy_node *node, const char *c
 		return false;
 	}
 
-	const char *current_mod_prefix = strchr(current_mod_name, '_');
-	size_t cur_prefix_len;
-	if (current_mod_prefix) {
-		cur_prefix_len = (size_t)(current_mod_prefix - current_mod_name);
-	} else {
-		cur_prefix_len = strlen(current_mod_name);
-	}
+	const size_t cur_prefix_len = strcspn(current_mod_name, "_");
 
 	const char *mod_name = look_up_in_ifs_map(node->data.ic_data->name);
 	if (!mod_name) {
 		return false;
 	}
 
-	const char *mod_prefix = strchr(mod_name, '_');
-	size_t prefix_len;
-	if (mod_prefix) {
-		prefix_len = (size_t)(mod_prefix - mod_name);
-	} else {
-		prefix_len = strlen(mod_name);
-	}
+	const size_t prefix_len = strcspn(mod_name, "_");
 
 	if (cur_prefix_len == prefix_len &&
 	    0 == strncmp(current_mod_name, mod_name, cur_prefix_len)) {
@@ -919,36 +907,14 @@ char *get_ordering_reason(const struct ordering_metadata *order_data, unsigned i
 		//Shouldn't happen
 		return NULL;
 	}
-	size_t str_len = strlen(reason_str) +
-	                 strlen(before_after) +
-	                 strlen("Line out of order.  It is of type ") +
-	                 strlen(lss_to_string(get_local_subsection(order_data->mod_name, this_node, variant))) + 1 +
-	                 strlen(" line ") +
-	                 13; // 13 is enough for the maximum
-	                     // length of an unsigned int (10)
-	                     // plus a final period, a space
-	                     // and a null terminator
-	if (followup_str) {
-		str_len += strlen(followup_str);
-	}
-
-	char *ret = xmalloc(sizeof(char) * str_len);
-
-	ssize_t written = snprintf(ret, str_len,
-	                           "Line out of order.  It is of type %s %s line %u %s.",
-	                           lss_to_string(get_local_subsection(order_data->mod_name, this_node, variant)),
-	                           before_after,
-	                           other_node->lineno,
-	                           reason_str);
-
-	if (written < 0) {
-		free(followup_str);
-		free(ret);
-		return NULL;
-	}
-
-	if (followup_str) {
-		strncat(ret, followup_str, str_len - (size_t)written);
+	char *ret;
+	if (asprintf(&ret, "Line out of order.  It is of type %s %s line %u %s.%s",
+	             lss_to_string(get_local_subsection(order_data->mod_name, this_node, variant)),
+	             before_after,
+	             other_node->lineno,
+	             reason_str,
+	             followup_str ? followup_str : "") < 0) {
+		ret = NULL;
 	}
 
 	free(followup_str);
