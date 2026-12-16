@@ -44,7 +44,7 @@ START_TEST (test_insert_policy_node_child) {
 	ck_assert_int_eq(parent_node.first_child->flavor, NODE_AV_RULE);
 	ck_assert_int_eq(parent_node.first_child->lineno, 1234);
 
-	ck_assert_int_eq(SELINT_SUCCESS, free_policy_node(parent_node.first_child));
+	free_policy_node(parent_node.first_child);
 
 }
 END_TEST
@@ -70,7 +70,7 @@ START_TEST (test_insert_policy_node_next) {
 	ck_assert_int_eq(prev_node.next->flavor, NODE_AV_RULE);
 	ck_assert_int_eq(prev_node.next->lineno, 1234);
 
-	ck_assert_int_eq(SELINT_SUCCESS, free_policy_node(prev_node.next));
+	free_policy_node(prev_node.next);
 
 }
 END_TEST

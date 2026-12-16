@@ -259,7 +259,7 @@ int is_in_if_define(const struct policy_node *cur);
 //Return the next node in a depth first search of the tree
 struct policy_node *dfs_next(const struct policy_node *node);
 
-enum selint_error free_policy_node(struct policy_node *to_free);
+void free_policy_node(struct policy_node *to_free);
 
 void free_header_data(struct header_data *to_free);
 

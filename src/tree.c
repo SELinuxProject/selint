@@ -386,13 +386,9 @@ static void free_single_policy_node_data(struct policy_node *to_free)
 	free(to_free->exceptions);
 }
 
-enum selint_error free_policy_node(struct policy_node *to_free)
+void free_policy_node(struct policy_node *to_free)
 {
-	if (to_free == NULL) {
-		return SELINT_BAD_ARG;
-	}
-
-	do {
+	while (to_free) {
 		struct policy_node *next = to_free->next;
 
 		free_single_policy_node_data(to_free);
@@ -402,9 +398,7 @@ enum selint_error free_policy_node(struct policy_node *to_free)
 		free(to_free);
 
 		to_free = next;
-	} while (to_free);
-
-	return SELINT_SUCCESS;
+	}
 }
 
 void free_header_data(struct header_data *to_free)
