@@ -27,10 +27,15 @@
 #define SECTION_NON_ORDERED "_non_ordered"
 #define SECTION_DECLARATION "_declaration"
 
-static bool is_optional(const struct policy_node *node);
-static bool is_boolean(const struct policy_node *node);
-static bool is_tunable(const struct policy_node *node);
-static bool is_in_ifdef(const struct policy_node *node);
+enum cond_block {
+	COND_BLOCK_NONE,
+	COND_BLOCK_OPTIONAL,
+	COND_BLOCK_BOOLEAN,
+	COND_BLOCK_TUNABLE,
+	COND_BLOCK_IFDEF,
+};
+
+static enum cond_block outermost_cond_block(const struct policy_node *node);
 
 // get next node, skip nodes marked with #selint-disable:C-001
 static const struct policy_node *ordering_next(const struct policy_node *node)
@@ -269,10 +274,7 @@ const char *get_section(const struct policy_node *node)
 		// flags filetrans and transform as _non-ordered
 		if (is_filetrans_if(node->data.ic_data->name)) {
 			return SECTION_NON_ORDERED;
-		} else if (!is_optional(node) &&
-		    !is_in_ifdef(node) &&
-		    !is_boolean(node) &&
-		    !is_tunable(node) &&
+		} else if (outermost_cond_block(node) == COND_BLOCK_NONE &&
 		    (look_up_in_template_map(node->data.ic_data->name) ||
 		     is_transform_if(node->data.ic_data->name) ||
 		     is_role_if(node->data.ic_data->name))) {
@@ -476,20 +478,29 @@ static bool is_system_layer_if_call(const struct policy_node *node)
 	return check_call_layer(node, "system");
 }
 
-static bool is_optional(const struct policy_node *node)
+// the kind of the outermost optional, boolean, tunable or ifdef block containing node
+static enum cond_block outermost_cond_block(const struct policy_node *node)
 {
-	bool ret = false;
-	while (node) {
-		if (node->flavor == NODE_OPTIONAL_POLICY ||
-		    node->flavor == NODE_OPTIONAL_ELSE) {
-			ret = true;
-		} else if (node->flavor == NODE_BOOLEAN_POLICY ||
-		           node->flavor == NODE_TUNABLE_POLICY ||
-		           node->flavor == NODE_IFDEF ||
-		           node->flavor == NODE_IFELSE) {
-			ret = false;
+	enum cond_block ret = COND_BLOCK_NONE;
+	for (; node; node = node->parent) {
+		switch (node->flavor) {
+		case NODE_OPTIONAL_POLICY:
+		case NODE_OPTIONAL_ELSE:
+			ret = COND_BLOCK_OPTIONAL;
+			break;
+		case NODE_BOOLEAN_POLICY:
+			ret = COND_BLOCK_BOOLEAN;
+			break;
+		case NODE_TUNABLE_POLICY:
+			ret = COND_BLOCK_TUNABLE;
+			break;
+		case NODE_IFDEF:
+		case NODE_IFELSE:
+			ret = COND_BLOCK_IFDEF;
+			break;
+		default:
+			break;
 		}
-		node = node->parent;
 	}
 	return ret;
 }
@@ -507,61 +518,6 @@ static unsigned optional_depth(const struct policy_node *node)
 	return ret;
 }
 
-static bool is_boolean(const struct policy_node *node)
-{
-	bool ret = false;
-	while (node) {
-		if (node->flavor == NODE_BOOLEAN_POLICY) {
-			ret = true;
-		} else if (node->flavor == NODE_TUNABLE_POLICY ||
-		           node->flavor == NODE_OPTIONAL_POLICY ||
-		           node->flavor == NODE_OPTIONAL_ELSE ||
-		           node->flavor == NODE_IFDEF ||
-		           node->flavor == NODE_IFELSE) {
-			ret = false;
-		}
-		node = node->parent;
-	}
-	return ret;
-}
-
-static bool is_tunable(const struct policy_node *node)
-{
-	bool ret = false;
-	while (node) {
-		if (node->flavor == NODE_TUNABLE_POLICY) {
-			ret = true;
-		} else if (node->flavor == NODE_BOOLEAN_POLICY ||
-		           node->flavor == NODE_OPTIONAL_POLICY ||
-		           node->flavor == NODE_OPTIONAL_ELSE ||
-		           node->flavor == NODE_IFDEF ||
-		           node->flavor == NODE_IFELSE) {
-			ret = false;
-		}
-		node = node->parent;
-	}
-	return ret;
-}
-
-static bool is_in_ifdef(const struct policy_node *node)
-{
-	bool ret = false;
-	while (node) {
-		if (node->flavor == NODE_IFDEF ||
-		    node->flavor == NODE_IFELSE) {
-			ret = true;
-		} else if (node->flavor == NODE_OPTIONAL_POLICY ||
-		           node->flavor == NODE_OPTIONAL_ELSE ||
-		           node->flavor == NODE_BOOLEAN_POLICY ||
-		           node->flavor == NODE_TUNABLE_POLICY) {
-			ret = false;
-		}
-
-		node = node->parent;
-	}
-	return ret;
-}
-
 enum local_subsection get_local_subsection(const char *mod_name,
                                            const struct policy_node *node,
                                            enum order_conf variant)
@@ -569,15 +525,20 @@ enum local_subsection get_local_subsection(const char *mod_name,
 	if (!node) {
 		return LSS_UNKNOWN;
 	}
-	if (is_in_ifdef(node)) {
+	switch (outermost_cond_block(node)) {
+	case COND_BLOCK_IFDEF:
 		return LSS_BUILD_OPTION;
-	} else if (is_optional(node)) {
+	case COND_BLOCK_OPTIONAL:
 		return LSS_OPTIONAL;
-	} else if (is_boolean(node)) {
+	case COND_BLOCK_BOOLEAN:
 		return LSS_BOOLEAN;
-	} else if (is_tunable(node)) {
+	case COND_BLOCK_TUNABLE:
 		return LSS_TUNABLE;
-	} else if (is_self_rule(node)) {
+	case COND_BLOCK_NONE:
+		break;
+	}
+
+	if (is_self_rule(node)) {
 		return LSS_SELF;
 	} else if (is_own_module_rule(node, mod_name)) {
 		return LSS_OWN;
