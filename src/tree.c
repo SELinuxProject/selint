@@ -407,25 +407,21 @@ enum selint_error free_policy_node(struct policy_node *to_free)
 	return SELINT_SUCCESS;
 }
 
-enum selint_error free_header_data(struct header_data *to_free)
+void free_header_data(struct header_data *to_free)
 {
-
 	if (to_free == NULL) {
-		return SELINT_BAD_ARG;
+		return;
 	}
 
 	free(to_free->module_name);
 
 	free(to_free);
-
-	return SELINT_SUCCESS;
 }
 
-enum selint_error free_av_rule_data(struct av_rule_data *to_free)
+void free_av_rule_data(struct av_rule_data *to_free)
 {
-
 	if (to_free == NULL) {
-		return SELINT_BAD_ARG;
+		return;
 	}
 
 	free_string_list(to_free->sources);
@@ -434,15 +430,12 @@ enum selint_error free_av_rule_data(struct av_rule_data *to_free)
 	free_string_list(to_free->perms);
 
 	free(to_free);
-
-	return SELINT_SUCCESS;
 }
 
-enum selint_error free_xav_rule_data(struct xav_rule_data *to_free)
+void free_xav_rule_data(struct xav_rule_data *to_free)
 {
-
 	if (to_free == NULL) {
-		return SELINT_BAD_ARG;
+		return;
 	}
 
 	free_string_list(to_free->sources);
@@ -452,44 +445,34 @@ enum selint_error free_xav_rule_data(struct xav_rule_data *to_free)
 	free_string_list(to_free->perms);
 
 	free(to_free);
-
-	return SELINT_SUCCESS;
 }
 
-enum selint_error free_ra_data(struct role_allow_data *to_free)
+void free_ra_data(struct role_allow_data *to_free)
 {
-
 	if (to_free == NULL) {
-		return SELINT_BAD_ARG;
+		return;
 	}
 
 	free_string_list(to_free->from);
 	free_string_list(to_free->to);
 	free(to_free);
-
-	return SELINT_SUCCESS;
 }
 
-enum selint_error free_rtyp_data(struct role_types_data *to_free)
+void free_rtyp_data(struct role_types_data *to_free)
 {
-
 	if (to_free == NULL) {
-		return SELINT_BAD_ARG;
+		return;
 	}
 
 	free(to_free->role);
 	free_string_list(to_free->types);
 	free(to_free);
-
-	return SELINT_SUCCESS;
 }
 
-enum selint_error free_type_transition_data(struct type_transition_data
-                                            *to_free)
+void free_type_transition_data(struct type_transition_data *to_free)
 {
-
 	if (to_free == NULL) {
-		return SELINT_BAD_ARG;
+		return;
 	}
 
 	free_string_list(to_free->sources);
@@ -499,15 +482,12 @@ enum selint_error free_type_transition_data(struct type_transition_data
 	free(to_free->name);
 
 	free(to_free);
-
-	return SELINT_SUCCESS;
 }
 
-enum selint_error free_role_transition_data(struct role_transition_data
-                                            *to_free)
+void free_role_transition_data(struct role_transition_data *to_free)
 {
 	if (to_free == NULL) {
-		return SELINT_BAD_ARG;
+		return;
 	}
 
 	free_string_list(to_free->sources);
@@ -516,61 +496,50 @@ enum selint_error free_role_transition_data(struct role_transition_data
 	free(to_free->default_role);
 
 	free(to_free);
-
-	return SELINT_SUCCESS;
 }
 
-enum selint_error free_if_call_data(struct if_call_data *to_free)
+void free_if_call_data(struct if_call_data *to_free)
 {
-
 	if (to_free == NULL) {
-		return SELINT_BAD_ARG;
+		return;
 	}
 
 	free(to_free->name);
 	free_string_list(to_free->args);
 
 	free(to_free);
-
-	return SELINT_SUCCESS;
 }
 
-enum selint_error free_declaration_data(struct declaration_data *to_free)
+void free_declaration_data(struct declaration_data *to_free)
 {
 	if (to_free == NULL) {
-		return SELINT_BAD_ARG;
+		return;
 	}
 
 	free_string_list(to_free->attrs);
 	free(to_free->name);
 
 	free(to_free);
-
-	return SELINT_SUCCESS;
 }
 
-enum selint_error free_decl_list(struct decl_list *to_free)
+void free_decl_list(struct decl_list *to_free)
 {
-
 	while (to_free) {
 		free_declaration_data(to_free->decl);
 		struct decl_list *tmp = to_free;
 		to_free = to_free->next;
 		free(tmp);
 	}
-	return SELINT_SUCCESS;
 }
 
 // The if call data structs in an if call list are pointers to data that is freed elsewhere
-enum selint_error free_if_call_list(struct if_call_list *to_free)
+void free_if_call_list(struct if_call_list *to_free)
 {
-
 	while (to_free) {
 		struct if_call_list *tmp = to_free;
 		to_free = to_free->next;
 		free(tmp);
 	}
-	return SELINT_SUCCESS;
 }
 
 void free_fc_entry(struct fc_entry *to_free)
