@@ -113,8 +113,6 @@ int main(int argc, char **argv)
 
 	struct string_list *custom_fc_macros = NULL;
 
-	struct string_list *cl_e_cursor = NULL;
-	struct string_list *cl_d_cursor = NULL;
 
 	yydebug = 0;
 
@@ -197,30 +195,20 @@ int main(int argc, char **argv)
 
 		case 'd':
 			// Disable a given check
-			if (cl_d_cursor) {
-				cl_d_cursor->next =
-					xcalloc(1, sizeof(struct string_list));
-				cl_d_cursor = cl_d_cursor->next;
+			if (!cl_disabled_checks) {
+				cl_disabled_checks = sl_from_str(optarg);
 			} else {
-				cl_d_cursor =
-					xcalloc(1, sizeof(struct string_list));
-				cl_disabled_checks = cl_d_cursor;
+				append_to_sl(cl_disabled_checks, optarg);
 			}
-			cl_d_cursor->string = xstrdup(optarg);
 			break;
 
 		case 'e':
 			// Enable a given check
-			if (cl_e_cursor) {
-				cl_e_cursor->next =
-					xcalloc(1, sizeof(struct string_list));
-				cl_e_cursor = cl_e_cursor->next;
+			if (!cl_enabled_checks) {
+				cl_enabled_checks = sl_from_str(optarg);
 			} else {
-				cl_e_cursor =
-					xcalloc(1, sizeof(struct string_list));
-				cl_enabled_checks = cl_e_cursor;
+				append_to_sl(cl_enabled_checks, optarg);
 			}
-			cl_e_cursor->string = xstrdup(optarg);
 			break;
 
 		case 'E':
