@@ -30,19 +30,10 @@ static char *module_name = NULL;
 enum selint_error insert_header(struct policy_node **cur, const char *mn,
                                 enum header_flavor flavor, unsigned int lineno)
 {
-	struct header_data *data = (struct header_data *)xmalloc(sizeof(struct header_data));
-	if (!data) {
-		return SELINT_OUT_OF_MEM;
-	}
-
-	memset(data, 0, sizeof(struct header_data));
+	struct header_data *data = xcalloc(1, sizeof(struct header_data));
 
 	data->flavor = flavor;
 	data->module_name = xstrdup(mn);
-	if (!data->module_name) {
-		free(data);
-		return SELINT_OUT_OF_MEM;
-	}
 
 	union node_data nd;
 	nd.h_data = data;
@@ -115,12 +106,7 @@ enum selint_error insert_declaration(struct policy_node **cur,
 		}
 	}
 
-	struct declaration_data *data = (struct declaration_data *)xmalloc(sizeof(struct declaration_data));
-	if (!data) {
-		return SELINT_OUT_OF_MEM;
-	}
-
-	memset(data, 0, sizeof(struct declaration_data));
+	struct declaration_data *data = xcalloc(1, sizeof(struct declaration_data));
 
 	data->flavor = flavor;
 	data->name = xstrdup(name);
