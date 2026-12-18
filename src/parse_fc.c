@@ -30,9 +30,7 @@ struct fc_entry *parse_fc_line(char *line)
 {
 	const char *whitespace = " \t";
 
-	struct fc_entry *out = xmalloc(sizeof(struct fc_entry));
-
-	memset(out, 0, sizeof(struct fc_entry));
+	struct fc_entry *out = xcalloc(1, sizeof(struct fc_entry));
 
 	char *orig_line = xstrdup(line); // If the object class is omitted, we need to revert
 
@@ -163,8 +161,7 @@ struct sel_context *parse_context(char *context_str)
 		return NULL;
 	}
 
-	struct sel_context *context = xmalloc(sizeof(struct sel_context));
-	memset(context, 0, sizeof(struct sel_context));
+	struct sel_context *context = xcalloc(1, sizeof(struct sel_context));
 	// User
 	const char *pos = strtok(context_str, ":");
 
@@ -243,8 +240,7 @@ struct policy_node *parse_fc_file(const char *filename, const struct string_list
 		return NULL;
 	}
 
-	struct policy_node *head = xmalloc(sizeof(struct policy_node));
-	memset(head, 0, sizeof(struct policy_node));
+	struct policy_node *head = xcalloc(1, sizeof(struct policy_node));
 	head->flavor = NODE_FC_FILE;
 
 	struct policy_node *cur = head;
@@ -298,9 +294,6 @@ struct policy_node *parse_fc_file(const char *filename, const struct string_list
 			return NULL;
 		}
 		cur = cur->next;
-		free(line);
-		line = NULL;
-		buf_len = 0;
 	}
 	free(line);             // getline alloc must be freed even if getline failed
 	fclose(fd);

@@ -28,43 +28,34 @@ int found_issue = 0;
 int suppress_output = 0;
 int full_path = 0;
 
-enum selint_error add_check(enum node_flavor check_flavor, struct checks *ck,
-                            const char *check_id,
-                            struct check_result *(*check_function)(const struct check_data *check_data,
-                                                                   const struct policy_node *node))
+void add_check(enum node_flavor check_flavor, struct checks *ck,
+               const char *check_id,
+               struct check_result *(*check_function)(const struct check_data *check_data,
+                                                      const struct policy_node *node))
 {
-	struct check_node *loc;
-
-	if (ck->check_nodes[check_flavor]) {
-		loc = ck->check_nodes[check_flavor];
-		while (loc->next) {
-			loc = loc->next;
-		}
-		loc->next = xmalloc(sizeof(struct check_node));
-		loc = loc->next;
-	} else {
-		ck->check_nodes[check_flavor] = xmalloc(sizeof(struct check_node));
-		loc = ck->check_nodes[check_flavor];
+	struct check_node **tail = &ck->check_nodes[check_flavor];
+	while (*tail) {
+		tail = &(*tail)->next;
 	}
+	struct check_node *loc = xmalloc(sizeof(struct check_node));
+	*tail = loc;
 
 	loc->check_function = check_function;
 	loc->check_id = xstrdup(check_id);
 	loc->issues_found = 0;
 	loc->next = NULL;
-
-	return SELINT_SUCCESS;
 }
 
-enum selint_error call_checks(struct checks *ck,
-                              const struct check_data *data,
-                              const struct policy_node *node)
+void call_checks(struct checks *ck,
+                 const struct check_data *data,
+                 const struct policy_node *node)
 {
-	return call_checks_for_node_type(ck->check_nodes[node->flavor], data, node);
+	call_checks_for_node_type(ck->check_nodes[node->flavor], data, node);
 }
 
-enum selint_error call_checks_for_node_type(struct check_node *ck_list,
-                                            const struct check_data *data,
-                                            const struct policy_node *node)
+void call_checks_for_node_type(struct check_node *ck_list,
+                               const struct check_data *data,
+                               const struct policy_node *node)
 {
 
 	struct check_node *cur = ck_list;
@@ -86,7 +77,6 @@ enum selint_error call_checks_for_node_type(struct check_node *ck_list,
 		}
 		cur = cur->next;
 	}
-	return SELINT_SUCCESS;
 }
 
 void display_check_result(const struct check_result *res, const struct check_data *data)
@@ -188,12 +178,8 @@ static unsigned int count_check_nodes(const struct checks *ck)
 {
 	unsigned int count = 0;
 	for (int i=0; i <= NODE_ERROR; i++) {
-		if (ck->check_nodes[i]) {
-			struct check_node *cur = ck->check_nodes[i];
-			while (cur) {
-				count++;
-				cur = cur->next;
-			}
+		for (const struct check_node *cur = ck->check_nodes[i]; cur; cur = cur->next) {
+			count++;
 		}
 	}
 	return count;
@@ -246,13 +232,8 @@ void display_check_issue_counts(const struct checks *ck)
 	struct check_node **node_arr = xcalloc(num_nodes, sizeof(struct check_node *));
 	unsigned int node_arr_index = 0;
 	for (int i=0; i <= NODE_ERROR; i++) {
-		if (ck->check_nodes[i]) {
-			struct check_node *cur = ck->check_nodes[i];
-			while (cur) {
-				node_arr[node_arr_index] = cur;
-				cur = cur->next;
-				node_arr_index++;
-			}
+		for (struct check_node *cur = ck->check_nodes[i]; cur; cur = cur->next) {
+			node_arr[node_arr_index++] = cur;
 		}
 	}
 

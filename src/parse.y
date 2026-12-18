@@ -825,8 +825,7 @@ args:
 	|
 	args COMMA arg { $3->arg_start = 1; $$ = concat_string_lists($1, $3); }
 	|
-	args sl_item { struct string_list *sl = xcalloc(1, sizeof(struct string_list));
-			sl->string = $2;
+	args sl_item { struct string_list *sl = sl_from_str_consume($2);
 			sl->has_incorrect_space = 1;
 			$1->arg_start = 1;
 			$$ = concat_string_lists($1, sl); }

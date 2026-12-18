@@ -473,14 +473,9 @@ static int has_require(const struct policy_node *node, const char *name, enum de
 					if (0 == strcmp(name, cur->data.d_data->name)) {
 						return 1;
 					}
-					struct string_list *other_types = cur->data.d_data->attrs; // In requires these
-					                                                           // are types, not
-					                                                           // attributes
-					while (other_types) {
-						if (0 == strcmp(name, other_types->string)) {
-							return 1;
-						}
-						other_types = other_types->next;
+					// In requires these are types, not attributes
+					if (str_in_sl(name, cur->data.d_data->attrs)) {
+						return 1;
 					}
 				}
 				if (cur->next) {
@@ -758,13 +753,13 @@ struct check_result *check_unknown_interface_call(__attribute__((unused)) const 
 		}
 	}
 
-	// ignore calls which does not start with a module name: they are probably macros
-	if (!starts_with_module_prefix(if_name)) {
+	// ignore known interfaces
+	if (look_up_in_ifs_map(if_name)) {
 		return NULL;
 	}
 
-	// ignore known interfaces
-	if (look_up_in_ifs_map(if_name)) {
+	// ignore calls which does not start with a module name: they are probably macros
+	if (!starts_with_module_prefix(if_name)) {
 		return NULL;
 	}
 
@@ -855,11 +850,9 @@ struct check_result *check_audit_access_perm(__attribute__((unused)) const struc
 		return NULL;
 	}
 
-	for (const struct string_list *perms = node->data.av_data->perms; perms; perms = perms->next) {
-		if (0 == strcmp(perms->string, "audit_access")) {
-			return make_check_result('W', W_ID_AUDIT_ACCESS,
-						 "Allow rule with audit_access permission");
-		}
+	if (str_in_sl("audit_access", node->data.av_data->perms)) {
+		return make_check_result('W', W_ID_AUDIT_ACCESS,
+					 "Allow rule with audit_access permission");
 	}
 
 	return NULL;

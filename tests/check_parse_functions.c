@@ -42,7 +42,7 @@ START_TEST (test_insert_header) {
 	ck_assert_str_eq(cur->data.h_data->module_name, "example");
 	ck_assert_int_eq(cur->lineno, 1);
 
-	ck_assert_int_eq(SELINT_SUCCESS, free_policy_node(cur->prev));
+	free_policy_node(cur->prev);
 
 	cleanup_parsing();
 
@@ -64,7 +64,7 @@ START_TEST (test_insert_comment) {
 	ck_assert_int_eq(cur->lineno, 12345);
 	ck_assert_ptr_null(cur->data.str);
 
-	ck_assert_int_eq(SELINT_SUCCESS,free_policy_node(prev));
+	free_policy_node(prev);
 }
 END_TEST
 
@@ -99,7 +99,7 @@ START_TEST (test_insert_declaration) {
 	ck_assert_str_eq(cur->data.d_data->name, "foo_t");
 	ck_assert_ptr_eq(cur->data.d_data->attrs, attrs);
 
-	ck_assert_int_eq(SELINT_SUCCESS, free_policy_node(prev));
+	free_policy_node(prev);
 
 	// TODO attributes
 
@@ -151,7 +151,7 @@ START_TEST (test_insert_aliases) {
 	ck_assert_ptr_null(cur->next);
 	ck_assert_int_eq(cur->lineno, 123);
 
-	ck_assert_int_eq(SELINT_SUCCESS, free_policy_node(orig));
+	free_policy_node(orig);
 
 	ck_assert_ptr_nonnull(look_up_in_decl_map("foo_t", DECL_TYPE));
 	ck_assert_ptr_nonnull(look_up_in_decl_map("bar_t", DECL_TYPE));
@@ -176,7 +176,7 @@ START_TEST (test_insert_type_alias) {
 	ck_assert_int_eq(cur->flavor, NODE_TYPE_ALIAS);
 	ck_assert_int_eq(cur->lineno, 123);
 
-	ck_assert_int_eq(SELINT_SUCCESS, free_policy_node(orig));
+	free_policy_node(orig);
 
 	cleanup_parsing();
 }
@@ -372,7 +372,7 @@ START_TEST (test_optional_policy) {
 	ck_assert_ptr_nonnull(cur->first_child);
 	ck_assert_ptr_null(cur->first_child->prev);
 
-	ck_assert_int_eq(SELINT_SUCCESS, free_policy_node(head));
+	free_policy_node(head);
 
 	cleanup_parsing();
 }
@@ -417,7 +417,7 @@ START_TEST (test_interface_def) {
 	ck_assert_int_eq(cur->first_child->lineno, 1234);
 	ck_assert_ptr_null(cur->first_child->prev);
 
-	ck_assert_int_eq(SELINT_SUCCESS, free_policy_node(head));
+	free_policy_node(head);
 
 	cleanup_parsing();
 }
@@ -450,7 +450,7 @@ START_TEST (test_wrong_block_end) {
 
 	ck_assert_int_eq(SELINT_SUCCESS, end_interface_def(&cur));
 
-	ck_assert_int_eq(SELINT_SUCCESS, free_policy_node(head));
+	free_policy_node(head);
 
 	cleanup_parsing();
 
@@ -471,7 +471,7 @@ START_TEST (test_save_command) {
 	ck_assert_int_eq(SELINT_SUCCESS, save_command(cur, "selint-disable:W-001"));
 	ck_assert_str_eq("W-001", cur->exceptions);
 
-	ck_assert_int_eq(SELINT_SUCCESS, free_policy_node(cur));
+	free_policy_node(cur);
 	cleanup_parsing();
 }
 END_TEST

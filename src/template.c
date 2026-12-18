@@ -76,19 +76,12 @@ char *replace_m4(const char *orig, const struct string_list *args)
 struct string_list *replace_m4_list(const struct string_list *replace_with,
                                     const struct string_list *replace_from)
 {
-	struct string_list *ret = xcalloc(1, sizeof(struct string_list));
+	struct string_list *ret = sl_from_str_consume(replace_m4(replace_from->string, replace_with));
 	struct string_list *cur = ret;
 
-	cur->string = replace_m4(replace_from->string, replace_with);
-	cur->next = NULL;
-	replace_from = replace_from->next;
-
-	while (replace_from) {
-		cur->next = xcalloc(1, sizeof(struct string_list));
+	for (replace_from = replace_from->next; replace_from; replace_from = replace_from->next) {
+		cur->next = sl_from_str_consume(replace_m4(replace_from->string, replace_with));
 		cur = cur->next;
-		cur->string = replace_m4(replace_from->string, replace_with);
-		cur->next = NULL;
-		replace_from = replace_from->next;
 	}
 	return ret;
 }
@@ -98,19 +91,13 @@ enum selint_error add_template_declarations(const char *template_name,
                                             struct string_list *parent_temp_names,
                                             const char *mod_name)
 {
-	struct string_list *cur = parent_temp_names;
-
-	while (cur) {
-		if (strcmp(cur->string, template_name) == 0) {
-			// Loop
-			free_string_list(parent_temp_names);
-			return SELINT_IF_CALL_LOOP;
-		}
-		cur = cur->next;
+	if (str_in_sl(template_name, parent_temp_names)) {
+		// Loop
+		free_string_list(parent_temp_names);
+		return SELINT_IF_CALL_LOOP;
 	}
 
-	cur = xcalloc(1, sizeof(struct string_list));
-	cur->string = xstrdup(template_name);
+	struct string_list *cur = sl_from_str(template_name);
 	cur->next = parent_temp_names;
 
 	const struct if_call_list *calls =

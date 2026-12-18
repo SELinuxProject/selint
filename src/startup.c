@@ -151,7 +151,7 @@ enum selint_error load_security_classes_source(const char *sec_class_path)
 		}
 
 		if (*pos == '#' && NULL != strstr(pos, "userspace")) {
-			char *name = strndup(name_start, (size_t)(name_end - name_start));
+			char *name = xstrndup(name_start, (size_t)(name_end - name_start));
 			mark_userspace_class(name);
 			free(name);
 		}
@@ -161,11 +161,6 @@ enum selint_error load_security_classes_source(const char *sec_class_path)
 	fclose(fd);
 
 	return ret;
-}
-
-void load_modules_normal(void)
-{
-
 }
 
 static int is_space(char c)
@@ -358,8 +353,10 @@ enum selint_error mark_transform_interfaces(const struct policy_file_list *files
 		marked_transform = 0;
 		cur = files->head;
 		while (cur) {
-			marked_transform = marked_transform ||
-			                   mark_transform_interfaces_one_file(cur->file->ast);
+			// no short-circuit: finish the pass instead of restarting it
+			if (mark_transform_interfaces_one_file(cur->file->ast)) {
+				marked_transform = 1;
+			}
 			cur = cur->next;
 		}
 	} while (marked_transform);

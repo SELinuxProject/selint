@@ -48,23 +48,23 @@ START_TEST (test_add_check) {
 
 	check_called = 0;
 
-	ck_assert_int_eq(SELINT_SUCCESS, add_check(NODE_AV_RULE, ck, "E-999", example_check));
+	add_check(NODE_AV_RULE, ck, "E-999", example_check);
 
 	ck_assert_ptr_nonnull(ck->check_nodes[NODE_AV_RULE]);
 	ck_assert_ptr_null(ck->check_nodes[NODE_FC_ENTRY]);
 	ck_assert_ptr_null(ck->check_nodes[NODE_ERROR]);
 
-	ck_assert_int_eq(SELINT_SUCCESS, add_check(NODE_TT_RULE, ck, "E-999", example_check));
+	add_check(NODE_TT_RULE, ck, "E-999", example_check);
 
 	ck_assert_ptr_nonnull(ck->check_nodes[NODE_AV_RULE]);
 	ck_assert_ptr_nonnull(ck->check_nodes[NODE_TT_RULE]);
 	ck_assert_ptr_null(ck->check_nodes[NODE_FC_ENTRY]);
 	ck_assert_ptr_null(ck->check_nodes[NODE_ERROR]);
 
-	ck_assert_int_eq(SELINT_SUCCESS, add_check(NODE_DECL, ck, "E-999", example_check));
-	ck_assert_int_eq(SELINT_SUCCESS, add_check(NODE_INTERFACE_DEF, ck, "E-999", example_check));
-	ck_assert_int_eq(SELINT_SUCCESS, add_check(NODE_TEMP_DEF, ck, "E-999", example_check));
-	ck_assert_int_eq(SELINT_SUCCESS, add_check(NODE_IF_CALL, ck, "E-999", example_check));
+	add_check(NODE_DECL, ck, "E-999", example_check);
+	add_check(NODE_INTERFACE_DEF, ck, "E-999", example_check);
+	add_check(NODE_TEMP_DEF, ck, "E-999", example_check);
+	add_check(NODE_IF_CALL, ck, "E-999", example_check);
 
 	ck_assert_ptr_nonnull(ck->check_nodes[NODE_DECL]);
 	ck_assert_ptr_nonnull(ck->check_nodes[NODE_INTERFACE_DEF]);
@@ -73,7 +73,7 @@ START_TEST (test_add_check) {
 	ck_assert_ptr_null(ck->check_nodes[NODE_FC_ENTRY]);
 	ck_assert_ptr_null(ck->check_nodes[NODE_ERROR]);
 
-	ck_assert_int_eq(SELINT_SUCCESS, add_check(NODE_FC_ENTRY, ck, "E-999", example_check));
+	add_check(NODE_FC_ENTRY, ck, "E-999", example_check);
 
 	ck_assert_ptr_nonnull(ck->check_nodes[NODE_AV_RULE]);
 	ck_assert_ptr_nonnull(ck->check_nodes[NODE_FC_ENTRY]);
@@ -81,7 +81,7 @@ START_TEST (test_add_check) {
 
 	ck_assert_ptr_eq(ck->check_nodes[NODE_FC_ENTRY]->check_function, example_check);
 
-	ck_assert_int_eq(SELINT_SUCCESS, add_check(NODE_ERROR, ck, "E-999", example_check));
+	add_check(NODE_ERROR, ck, "E-999", example_check);
 	ck_assert_ptr_nonnull(ck->check_nodes[NODE_ERROR]);
 
 	ck_assert_int_eq(0, check_called);
@@ -97,20 +97,20 @@ START_TEST (test_call_checks) {
 
 	check_called = 0;
 	check2_called = 0;
-	ck_assert_int_eq(SELINT_SUCCESS, add_check(NODE_AV_RULE, ck, "E-999", example_check));
+	add_check(NODE_AV_RULE, ck, "E-999", example_check);
 
 	struct policy_node *node = calloc(1, sizeof(struct policy_node));
 	node->flavor = NODE_AV_RULE;
 
-	ck_assert_int_eq(SELINT_SUCCESS, call_checks(ck, NULL, node));
+	call_checks(ck, NULL, node);
 
 	ck_assert_int_eq(1, check_called);
 	ck_assert_int_eq(0, check2_called);
 
 	check_called = 0;
-	ck_assert_int_eq(SELINT_SUCCESS, add_check(NODE_AV_RULE, ck, "E-999", example_check2));
+	add_check(NODE_AV_RULE, ck, "E-999", example_check2);
 
-	ck_assert_int_eq(SELINT_SUCCESS, call_checks(ck, NULL, node));
+	call_checks(ck, NULL, node);
 
 	ck_assert_int_eq(0, ck->check_nodes[NODE_AV_RULE]->issues_found);
 	ck_assert_int_eq(0, ck->check_nodes[NODE_AV_RULE]->next->issues_found);
@@ -122,7 +122,7 @@ START_TEST (test_call_checks) {
 	check_called = 0;
 	check2_called = 0;
 
-	ck_assert_int_eq(SELINT_SUCCESS, call_checks(ck, NULL, node));
+	call_checks(ck, NULL, node);
 
 	ck_assert_int_eq(0, ck->check_nodes[NODE_AV_RULE]->issues_found);
 	ck_assert_int_eq(0, ck->check_nodes[NODE_AV_RULE]->next->issues_found);
@@ -140,19 +140,19 @@ START_TEST (test_disable_check) {
 	struct checks *ck = calloc(1, sizeof(struct checks));
 
 	check_called = 0;
-	ck_assert_int_eq(SELINT_SUCCESS, add_check(NODE_AV_RULE, ck, "E-999", example_check));
+	add_check(NODE_AV_RULE, ck, "E-999", example_check);
 
 	struct policy_node *node = calloc(1, sizeof(struct policy_node));
 	node->flavor = NODE_AV_RULE;
 
-	ck_assert_int_eq(SELINT_SUCCESS, call_checks(ck, NULL, node));
+	call_checks(ck, NULL, node);
 	ck_assert_int_eq(1, check_called);
 
 	check_called = 0;
 
 	node->exceptions = strdup("E-999\n");
 
-	ck_assert_int_eq(SELINT_SUCCESS, call_checks(ck, NULL, node));
+	call_checks(ck, NULL, node);
 	ck_assert_int_eq(0, check_called);
 
 	free_policy_node(node);
@@ -177,7 +177,7 @@ END_TEST
 
 START_TEST (test_increment_issues) {
 	struct checks *ck = calloc(1, sizeof(struct checks));
-	ck_assert_int_eq(SELINT_SUCCESS, add_check(NODE_AV_RULE, ck, "E-999", returns_blank_result));
+	add_check(NODE_AV_RULE, ck, "E-999", returns_blank_result);
 
 	struct check_data *data = calloc(1, sizeof(struct check_data));
 	data->filename = strdup("example.te");
@@ -187,10 +187,10 @@ START_TEST (test_increment_issues) {
 	struct policy_node *node = calloc(1, sizeof(struct policy_node));
 	node->flavor = NODE_AV_RULE;
 
-	ck_assert_int_eq(SELINT_SUCCESS, call_checks(ck, data, node));
+	call_checks(ck, data, node);
 	ck_assert_int_eq(1, ck->check_nodes[NODE_AV_RULE]->issues_found);
 
-	ck_assert_int_eq(SELINT_SUCCESS, call_checks(ck, data, node));
+	call_checks(ck, data, node);
 	ck_assert_int_eq(2, ck->check_nodes[NODE_AV_RULE]->issues_found);
 
 	free_policy_node(node);

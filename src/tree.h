@@ -92,11 +92,6 @@ enum decl_flavor {
 	DECL_BOOL
 };
 
-enum attr_flavor {
-	ATTR_TYPE,
-	ATTR_ROLE
-};
-
 enum tt_flavor {
 	TT_TT,
 	TT_TM,
@@ -190,7 +185,6 @@ struct fc_entry {
 struct attribute_data {
 	char *type;
 	struct string_list *attrs;
-	enum attr_flavor flavor;
 };
 
 struct gen_require_data {
@@ -265,32 +259,30 @@ int is_in_if_define(const struct policy_node *cur);
 //Return the next node in a depth first search of the tree
 struct policy_node *dfs_next(const struct policy_node *node);
 
-enum selint_error free_policy_node(struct policy_node *to_free);
+void free_policy_node(struct policy_node *to_free);
 
-enum selint_error free_header_data(struct header_data *to_free);
+void free_header_data(struct header_data *to_free);
 
-enum selint_error free_av_rule_data(struct av_rule_data *to_free);
+void free_av_rule_data(struct av_rule_data *to_free);
 
-enum selint_error free_xav_rule_data(struct xav_rule_data *to_free);
+void free_xav_rule_data(struct xav_rule_data *to_free);
 
-enum selint_error free_ra_data(struct role_allow_data *to_free);
+void free_ra_data(struct role_allow_data *to_free);
 
-enum selint_error free_rtyp_data(struct role_types_data *to_free);
+void free_rtyp_data(struct role_types_data *to_free);
 
-enum selint_error free_type_transition_data(struct type_transition_data
-                                            *to_free);
+void free_type_transition_data(struct type_transition_data *to_free);
 
-enum selint_error free_role_transition_data(struct role_transition_data
-                                            *to_free);
+void free_role_transition_data(struct role_transition_data *to_free);
 
-enum selint_error free_if_call_data(struct if_call_data *to_free);
+void free_if_call_data(struct if_call_data *to_free);
 
-enum selint_error free_declaration_data(struct declaration_data *to_free);
+void free_declaration_data(struct declaration_data *to_free);
 
-enum selint_error free_decl_list(struct decl_list *to_free);
+void free_decl_list(struct decl_list *to_free);
 
 // Only free the list, not what it's pointing to
-enum selint_error free_if_call_list(struct if_call_list *to_free);
+void free_if_call_list(struct if_call_list *to_free);
 
 void free_fc_entry(struct fc_entry *to_free);
 

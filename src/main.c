@@ -113,8 +113,6 @@ int main(int argc, char **argv)
 
 	struct string_list *custom_fc_macros = NULL;
 
-	struct string_list *cl_e_cursor = NULL;
-	struct string_list *cl_d_cursor = NULL;
 
 	yydebug = 0;
 
@@ -197,30 +195,20 @@ int main(int argc, char **argv)
 
 		case 'd':
 			// Disable a given check
-			if (cl_d_cursor) {
-				cl_d_cursor->next =
-					xcalloc(1, sizeof(struct string_list));
-				cl_d_cursor = cl_d_cursor->next;
+			if (!cl_disabled_checks) {
+				cl_disabled_checks = sl_from_str(optarg);
 			} else {
-				cl_d_cursor =
-					xcalloc(1, sizeof(struct string_list));
-				cl_disabled_checks = cl_d_cursor;
+				append_to_sl(cl_disabled_checks, optarg);
 			}
-			cl_d_cursor->string = xstrdup(optarg);
 			break;
 
 		case 'e':
 			// Enable a given check
-			if (cl_e_cursor) {
-				cl_e_cursor->next =
-					xcalloc(1, sizeof(struct string_list));
-				cl_e_cursor = cl_e_cursor->next;
+			if (!cl_enabled_checks) {
+				cl_enabled_checks = sl_from_str(optarg);
 			} else {
-				cl_e_cursor =
-					xcalloc(1, sizeof(struct string_list));
-				cl_enabled_checks = cl_e_cursor;
+				append_to_sl(cl_enabled_checks, optarg);
 			}
-			cl_e_cursor->string = xstrdup(optarg);
 			break;
 
 		case 'E':
@@ -466,7 +454,7 @@ int main(int argc, char **argv)
 		} else if (source_flag
 			   && !strcmp(file->fts_name, "security_classes")) {
 			// TODO: Make security_classes name configurable
-			security_classes_path = strdup(file->fts_path);
+			security_classes_path = xstrdup(file->fts_path);
 		} else {
 			// Directories might get traversed twice: preorder and final visit.
 			// Print only the final visit
@@ -541,7 +529,7 @@ int main(int argc, char **argv)
 			} else if (source_flag
 			           && !security_classes_path
 			           && 0 == strcmp(file->fts_name, "security_classes")) {
-				security_classes_path = strdup(file->fts_path);
+				security_classes_path = xstrdup(file->fts_path);
 			}
 			file = fts_read(ftsp);
 		}
@@ -627,7 +615,6 @@ int main(int argc, char **argv)
 			}
 		}
 
-		load_modules_normal();
 		enum selint_error res = load_devel_headers(context_if_files);
 		if (res != SELINT_SUCCESS) {
 			printf("%sWarning%s: Failed to load SELinux development header files.\n", color_warning(), color_reset());
@@ -642,6 +629,12 @@ int main(int argc, char **argv)
 	                                    cl_disabled_checks,
 	                                    only_enabled);
 
+	free(obj_perm_sets_path);
+	free(access_vector_path);
+	free(security_classes_path);
+	free(modules_conf_path);
+	free_string_list(global_cond_files);
+
 	if (!ck) {
 		printf("%sError%s: Failed to register checks (bad configuration)\n", color_error(), color_reset());
 		free_file_list(te_files);
@@ -649,20 +642,9 @@ int main(int argc, char **argv)
 		free_file_list(fc_files);
 		free_file_list(context_te_files);
 		free_file_list(context_if_files);
-		free(obj_perm_sets_path);
-		free(access_vector_path);
-		free(security_classes_path);
-		free(modules_conf_path);
-		free_string_list(global_cond_files);
 		free_string_list(custom_fc_macros);
 		return EX_CONFIG;
 	}
-
-	free(obj_perm_sets_path);
-	free(access_vector_path);
-	free(security_classes_path);
-	free(modules_conf_path);
-	free_string_list(global_cond_files);
 
 	enum selint_error res = run_analysis(ck, te_files, if_files, fc_files, context_te_files, context_if_files, custom_fc_macros, &ccd);
 	switch (res) {
